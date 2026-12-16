@@ -10,7 +10,7 @@ function jsPsych_urlVar(name) {
 
 const jsPsych = initJsPsych({
   on_finish: () => {
-    if (!CONFIG.DATAPIPE_ID) jsPsych.data.get().localSave("csv", `checkout_${PID}.csv`);
+    if (!CONFIG.DATAPIPE_ID && !IS_TEST) jsPsych.data.get().localSave("csv", `checkout_${PID}.csv`);
   },
 });
 jsPsych.data.addProperties({ participant_id: PID, started_at: new Date().toISOString() });
@@ -54,6 +54,14 @@ function makeTrial(stim, phase) {
     data: { ...tag, phase: "bid", normative_value_rs: stim.normative_value_rs, ev: stim.ev, sd: stim.sd,
             n_pos: stim.n_pos, n_percent: stim.n_percent, urgency: stim.urgency, price: stim.price,
             values: JSON.stringify(stim.values), frames: JSON.stringify(stim.offers.map(o => o.frame)) },
+    on_load: () => {
+      const sl = document.querySelector("#jspsych-html-slider-response-response");
+      const out = document.createElement("p");
+      out.style.cssText = "font-size:18px;font-weight:600;margin:6px 0 0";
+      sl.parentElement.after(out);
+      const show = () => { out.textContent = "Your bid: \u20b9" + Number(sl.value).toFixed(1); };
+      sl.addEventListener("input", show); show();
+    },
     on_finish: (d) => { st.bid = Number(d.response); },
   };
 
@@ -231,7 +239,9 @@ const timeline = [
   bonusScreen,
 ];
 
-if (CONFIG.DATAPIPE_ID) {
+if (IS_TEST) {
+  timeline.push({ type: jsPsychHtmlButtonResponse, choices: [], stimulus: "<p><b>Preview finished.</b> This was a preview, so no data was saved. You can close this window.</p>" });
+} else if (CONFIG.DATAPIPE_ID) {
   timeline.push({
     type: jsPsychPipe,
     action: "save",
