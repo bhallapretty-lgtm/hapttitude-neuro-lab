@@ -194,7 +194,7 @@ if (CONFIG.DATAPIPE_ID) {
     type: jsPsychPipe,
     action: "save",
     experiment_id: CONFIG.DATAPIPE_ID,
-    filename: `checkout_${PID}_${Date.now()}.csv`,
+    filename: `${IS_TEST ? "TEST_" : ""}checkout_${PID}_${Date.now()}.csv`,
     data_string: () => jsPsych.data.get().csv(),
   });
   timeline.push({ type: jsPsychHtmlButtonResponse, choices: [], stimulus: "<p>Your data has been saved. You can close this window.</p>" });

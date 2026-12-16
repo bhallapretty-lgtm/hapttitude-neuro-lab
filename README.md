@@ -44,14 +44,13 @@ The offers vary in **₹ vs % framing**, **offer labels**, **urgency cue** and *
 
 ## Run it
 
-**Test on your computer:** in this folder, run `python3 -m http.server`, then open http://localhost:8000. Set `N_TRIALS: 5` in `config.js` for a short run. Without a DataPipe ID, the data downloads as a CSV file at the end.
+**Test on your computer:** in this folder, run `python3 -m http.server`, then open http://localhost:8000. Add `?test=1` to the address for a short run.
 
 **Put it online (GitHub Pages):** Settings → Pages → Source: *Deploy from a branch* → `main` / root → Save. The link will be `https://<username>.github.io/hapttitude-neuro-lab/`.
 
-**Save data from online participants (DataPipe + OSF, free):**
-1. Create an OSF project and a personal access token (osf.io → Settings → Personal access tokens).
-2. At https://pipe.jspsych.org, sign in, link OSF, create a new experiment and **enable data collection**.
-3. Paste the experiment ID into `DATAPIPE_ID` in `config.js`, then commit.
+**Data saving (already set up):** each participant's data is saved by [DataPipe](https://pipe.jspsych.org) to Google Drive, in `My Drive/DataPipe/Hapttitude Checkout Insight Exp1`. The experiment ID is in `config.js`. To pause collection, switch off *Accept new data* on the DataPipe dashboard.
+
+**Test run:** add `?test=1` to the link for a 2-round version. Its file name starts with `TEST_`, so you can delete it before analysis.
 
 **Participant links:** add `?pid=STUDENT123` to the URL. A Prolific link passes `PROLIFIC_PID` automatically.
 
@@ -68,4 +67,4 @@ This produces `bias_by_trial.csv`, the input for Phase 1 (neural network + clust
 - Get IEC approval. Put the consent form before the instructions.
 - Pilot with 10–15 people and check the comprehension-check pass rate and how long the study takes.
 - Pre-register the Phase 3 hypotheses (e.g., on OSF).
-- **Keep the repository private** if it will hold any data. GitHub Pages on a private repository needs a paid plan, so either keep the repository public with **no data in it** (data goes to OSF through DataPipe), or host the task on Pavlovia instead.
+- **Keep the repository private** if it will hold any data. GitHub Pages on a private repository needs a paid plan, so either keep the repository public with **no data in it** (data goes to Google Drive through DataPipe), or host the task on Pavlovia instead.
