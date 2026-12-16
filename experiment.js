@@ -102,6 +102,44 @@ function makeTrial(stim, phase) {
   return { timeline: [preview, bid, bdm, feedback, choice] };
 }
 
+// ---------- participant information + consent ----------
+const consent = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `<div class="instr" style="max-width:680px">
+    <h2>Online shopping decisions study</h2>
+    <p class="note">Mittal School of Business, Lovely Professional University</p>
+    <p><b>What is this study about?</b> We are studying how people decide whether information is worth paying for when they shop online.</p>
+    <p><b>What will I do?</b> You will play a short shopping game: about 100 quick rounds where you see possible checkout offers, bid points for extra information, and choose to buy or skip. It takes about 25 minutes.</p>
+    <p><b>Do I have to take part?</b> No. Taking part is voluntary. You can stop at any time by closing the window, without giving a reason and without any penalty. Taking part or not has no effect on your marks, grades or employment at LPU.</p>
+    <p><b>Are there any risks?</b> No risks are expected beyond those of everyday computer use. Some people may find the task a little repetitive.</p>
+    <p><b>Will I be paid?</b> At the end, one round is picked at random and its result is paid to you as a bonus of \u20b90\u201390.</p>
+    <p><b>What happens to my data?</b> We do not ask for your name or contact details. Your answers are stored under a code and kept securely by the researcher. Anonymous results may be published and shared with other researchers. Because the data is anonymous, it cannot be removed once you have finished.</p>
+    <p><b>Who can I contact?</b> Dr. Pretty Bhalla, pretty.21576@lpu.co.in. ${CONFIG.IEC_CONTACT ? "For concerns about your rights as a participant: " + CONFIG.IEC_CONTACT + "." : ""}</p>
+    ${CONFIG.IEC_REF ? `<p><b>Ethics approval:</b> ${CONFIG.IEC_REF}</p>` : ""}
+    <hr>
+    <p><label><input type="checkbox" class="cbox"> I am 18 years of age or older.</label></p>
+    <p><label><input type="checkbox" class="cbox"> I have read the information above and understand what the study involves.</label></p>
+    <p><label><input type="checkbox" class="cbox"> I understand that taking part is voluntary, that I can stop at any time, and that my anonymous data will be used for research and may be shared.</label></p>
+  </div>`,
+  choices: ["I agree and want to take part", "I do not agree"],
+  data: { phase: "consent" },
+  on_load: () => {
+    const agree = document.querySelector('#jspsych-html-button-response-button-0 button, button[data-choice="0"]')
+      || document.querySelectorAll("#jspsych-html-button-response-btngroup button")[0];
+    const boxes = [...document.querySelectorAll(".cbox")];
+    const update = () => { agree.disabled = !boxes.every(b => b.checked); };
+    boxes.forEach(b => b.addEventListener("change", update));
+    update();
+  },
+  on_finish: (d) => {
+    if (d.response !== 0) {
+      jsPsych.endExperiment("<p>You have chosen not to take part. No data has been recorded. You can close this window.</p>");
+    } else {
+      jsPsych.data.addProperties({ consent_given_at: new Date().toISOString() });
+    }
+  },
+};
+
 // ---------- instructions + comprehension check ----------
 const instructions = {
   type: jsPsychInstructions,
@@ -178,11 +216,15 @@ const bonusScreen = {
     const pts = Math.max(0, pick.payoff_points);
     const rs = (pts * CONFIG.BONUS_RS_PER_POINT).toFixed(2);
     jsPsych.data.addProperties({ bonus_trial_id: pick.trial_id, bonus_rs: Number(rs) });
-    return `<p>Thank you! The randomly chosen screen earned you <b>₹${rs}</b> as a bonus.</p>`;
+    return `<div class="instr"><h3>Thank you for taking part</h3>
+      <p>The randomly chosen round earned you a bonus of <b>₹${rs}</b>.</p>
+      <p>This study looks at whether people value useful information less when a decision is complicated, even though that is when information helps most. Your bids help us measure this.</p>
+      <p>If you have questions, or would like to know the results when the study ends, please write to Dr. Pretty Bhalla at pretty.21576@lpu.co.in.</p></div>`;
   },
 };
 
 const timeline = [
+  consent,
   instructionLoop,
   practiceIntro, ...PRACTICE.map(s => makeTrial(s, "practice")),
   mainIntro, ...mainStimuli.map(s => makeTrial(s, "main")),
