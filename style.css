@@ -1,0 +1,14 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.jspsych-content { max-width: 720px; }
+.product { display: flex; gap: 12px; align-items: center; justify-content: center; margin-bottom: 8px; }
+.product .name { font-weight: 600; font-size: 18px; }
+.urgency { color: #b54708; font-size: 14px; margin: 4px 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(3, 150px); gap: 10px; justify-content: center; margin: 12px auto 18px; }
+.tile { border-radius: 8px; padding: 12px 6px; text-align: center; border: 1px solid; min-height: 58px; }
+.tile .v { font-size: 22px; font-weight: 600; }
+.tile .l { font-size: 12px; }
+.pos { background: #e9f6ee; border-color: #8fd0a8; color: #0f6e3c; }
+.neg { background: #fdecec; border-color: #f0a3a3; color: #a32d2d; }
+.gone { background: #f3f3f3; border-color: #ddd; color: #bbb; }
+.note { color: #555; font-size: 14px; }
+.instr { text-align: left; line-height: 1.6; }
